@@ -1,11 +1,28 @@
-import os.path
+from nomad_nexuscreator.schema_packages import schema_package_entry_point
+from nomad_nexuscreator.schema_packages.schema_package import (
+    NeXusCreatorFile,
+    NeXusEntry,
+    Validation,
+)
 
-from nomad.client import normalize_all, parse
+
+def test_package_loads():
+    package = schema_package_entry_point.load()
+    names = {section.name for section in package.section_definitions}
+    assert {'NeXusCreatorFile', 'NeXusEntry', 'Validation', 'Finding'} <= names
 
 
-def test_schema_package():
-    test_file = os.path.join('tests', 'data', 'test.archive.yaml')
-    entry_archive = parse(test_file)[0]
-    normalize_all(entry_archive)
+def test_entry_round_trips_through_a_dict():
+    data = NeXusCreatorFile(
+        file_name='f.nxs',
+        creator='NeXusCreator',
+        n_entries=1,
+        application_definitions=['NXeis'],
+    )
+    data.entries.append(NeXusEntry(name='entry', definition='NXeis'))
+    data.validation = Validation(status='valid', fingerprint='d4d6674ab0f7')
 
-    assert entry_archive.data.message == 'Hello Markus!'
+    copy = NeXusCreatorFile.m_from_dict(data.m_to_dict())
+    assert copy.entries[0].definition == 'NXeis'
+    assert copy.validation.fingerprint == 'd4d6674ab0f7'
+    assert list(copy.application_definitions) == ['NXeis']

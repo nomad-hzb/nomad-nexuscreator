@@ -1,0 +1,31 @@
+# Tests and lint with NOMAD 2.0 and NeXusCreator from PyPI (no sibling checkouts needed).
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+variables:
+  UV_EXTRA_INDEX_URL: "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple"
+
+test:
+  parallel:
+    matrix:
+      - PYTHON: ["3.11", "3.12"]
+  image: python:$PYTHON
+  script:
+    - pip install -q uv
+    - uv venv -q .venv && uv pip install -q -p .venv/bin/python "nomad-lab[parsing]>=2.0,<3" -e ".[dev]"
+    - .venv/bin/python -m pytest -q
+    - .venv/bin/ruff check src tests
+    - .venv/bin/ruff format --check src tests
+
+package:
+  image: python:3.12
+  script:
+    - pip install -q uv
+    - uv build
+    - uvx twine check --strict dist/*
+  artifacts:
+    paths: [dist/]
+    expire_in: 1 week

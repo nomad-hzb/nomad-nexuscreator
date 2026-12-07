@@ -1,22 +1,28 @@
 cff-version: 1.2.0
-title: 'nomad-nexuscreator: A NOMAD plugin for ...'
+title: "nomad-nexuscreator: NeXusCreator in NOMAD"
 version: 0.1.0
-message:
-  If you use this software, please cite it using the
-  metadata from this file.
+message: "If you use this software, please cite it, and NeXusCreator, using the metadata below."
 type: software
 authors:
   - given-names: Hector
-    family-names: Ponce
-    orcid: 'https://orcid.org/0000-0000-0000-0000'
-doi: 10.5281/zenodo.0000000
-repository-code: https://github.com/hzb-nexus-suite/nomad-nexuscreator
-url: https://zenodo.org/records/0000000
+    family-names: Perez Ponce
+    affiliation: Helmholtz-Zentrum Berlin für Materialien und Energie
+repository-code: "https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nomad-nexuscreator"
+abstract: >
+  A NOMAD plugin that parses the NeXus files written by NeXusCreator, including those that
+  declare HZB's application definitions (NXeis, NXeis_operando), which NOMAD's own NeXus parser
+  doesn't know, and keeps NeXusValidator's verdict on each file.
 keywords:
-  - keyword1
-abstract:
-  This is a template for a CITATION.cff file. Please edit the fields accordingly.
+  - NOMAD
+  - NeXus
+  - HDF5
+  - NeXusCreator
+  - electrochemical impedance spectroscopy
 license: Apache-2.0
-funding:
-  - name: Funding Agency
-    award: 123456
+references:
+  - type: software
+    title: NeXusCreator
+    authors:
+      - given-names: Hector
+        family-names: Perez Ponce
+    doi: "10.5281/zenodo.19600001"

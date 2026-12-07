@@ -1,121 +1,77 @@
 # nomad-nexuscreator
 
-NeXusCreator in NOMAD: parse the NeXus files NeXusCreator writes, with NeXusValidator's verdict
+NeXusCreator in [NOMAD](https://nomad-lab.eu): a NOMAD plugin that turns the NeXus files written by
+[NeXusCreator](https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nexuscreator)
+into NOMAD entries, with [NeXusValidator](https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nexusvalidator)'s
+verdict on each file. Part of the HZB NeXus Suite.
 
-This `nomad` plugin was generated with `Cookiecutter` along with `@nomad`'s [`cookiecutter-nomad-plugin`](https://github.com/FAIRmat-NFDI/cookiecutter-nomad-plugin) template.
+## What it does
+
+When a `.nxs`/`.h5` file is uploaded to a NOMAD (Oasis) with this plugin, its parser takes:
+
+- every NeXus file with an entry that declares one of **HZB's application definitions**
+  (`NXeis`, `NXeis_operando`, from hzb-nexus-definitions, bundled with NeXusValidator). NOMAD's
+  own NeXus parser (pynxtools) doesn't know them;
+- every other file **NeXusCreator** wrote (root `@creator`), if pynxtools isn't installed in that
+  NOMAD. Where it is, pynxtools reads those with the definitions it knows
+  (`claim_all_nexuscreator_files` changes this).
+
+The entry (`NeXusCreatorFile`) holds the file's creator and version, its root entries (name,
+definition, title, start and end time, sample name) and NeXusValidator's verdict: status, profile,
+fingerprint, definition trees with their versions and commits, counts and the first findings. The
+file itself stays in the upload.
+
+Validation goes through NeXusCreator's Python API (`nexuscreator.validation.check_nexus_file`), so
+NOMAD, NeXusCreator, NeXusValidator and NeXusEditor give the same report for a file: same profile,
+same fingerprint.
+
+## Install in a NOMAD Oasis
+
+Add it to the `plugins` table of the distribution's `pyproject.toml`:
+
+```toml
+[project.optional-dependencies]
+plugins = [
+  "nomad-nexuscreator @ git+https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nomad-nexuscreator.git@v0.1.0",
+]
+```
+
+It needs NOMAD 2.0 (Python 3.11+) and installs `nexuscreator[validator]` from PyPI.
+
+Options (`nomad.yaml`, `plugins.entry_points.options."nomad_nexuscreator.parsers:parser_entry_point"`):
+
+| Option | Default | Meaning |
+|---|---|---|
+| `run_validation` | `true` | validate each file with NeXusValidator |
+| `profile` | NeXusValidator's (`niac+hzb`) | validation profile |
+| `max_findings` | `100` | findings kept in the entry |
+| `claim_all_nexuscreator_files` | only without pynxtools | also take NeXusCreator files without HZB definitions |
 
 ## Development
 
-If you want to develop locally this plugin, clone the project and in the plugin folder, create a virtual environment (you can use Python 3.10, 3.11 or 3.12):
 ```sh
-git clone https://github.com/hzb-nexus-suite/nomad-nexuscreator.git
-cd nomad-nexuscreator
-python3.11 -m venv .pyenv
-. .pyenv/bin/activate
+uv venv -p 3.12 .venv
+uv pip install -p .venv/bin/python --extra-index-url https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple \
+    "nomad-lab[parsing]>=2.0,<3" -e ".[dev]"
+.venv/bin/python -m pytest -q
+.venv/bin/ruff check src tests && .venv/bin/ruff format --check src tests
 ```
 
-Make sure to have `pip` upgraded:
+Parse one file as an Oasis would, without one:
+
 ```sh
-pip install --upgrade pip
+.venv/bin/nomad parse tests/data/operando_eis.nxs --show-archive
 ```
 
-We recommend installing `uv` for fast pip installation of the packages:
-```sh
-pip install uv
-```
+`tests/data/operando_eis.nxs` was written by NeXusCreator 2.1.0 from its own sample data (see
+`tests/parsers/test_parser.py`).
 
-Install the `nomad-lab` package:
-```sh
-uv pip install -e '.[dev]'
-```
+## Next
 
-### Run the tests
+The NORTH tools (NeXusCreator, NeXusVisualizer, NeXusValidator) and a conversion recipe
+(`*.nxc.yaml`) will join this plugin; see the HZB NeXus Suite plans.
 
-You can run locally the tests:
-```sh
-python -m pytest -sv tests
-```
+## License
 
-where the `-s` and `-v` options toggle the output verbosity.
-
-Our CI/CD pipeline produces a more comprehensive test report using the `pytest-cov` package. You can generate a local coverage report:
-```sh
-uv pip install pytest-cov
-python -m pytest --cov=src tests
-```
-
-### Run linting and auto-formatting
-
-We use [Ruff](https://docs.astral.sh/ruff/) for linting and formatting the code. Ruff auto-formatting is also a part of the GitHub workflow actions. You can run locally:
-```sh
-ruff check .
-ruff format . --check
-```
-
-### Debugging
-
-For interactive debugging of the tests, use `pytest` with the `--pdb` flag. We recommend using an IDE for debugging, e.g., _VSCode_. If that is the case, add the following snippet to your `.vscode/launch.json`:
-```json
-{
-  "configurations": [
-      {
-        "name": "<descriptive tag>",
-        "type": "debugpy",
-        "request": "launch",
-        "cwd": "${workspaceFolder}",
-        "program": "${workspaceFolder}/.pyenv/bin/pytest",
-        "justMyCode": true,
-        "env": {
-            "_PYTEST_RAISE": "1"
-        },
-        "args": [
-            "-sv",
-            "--pdb",
-            "<path-to-plugin-tests>",
-        ]
-    }
-  ]
-}
-```
-
-where `<path-to-plugin-tests>` must be changed to the local path to the test module to be debugged.
-
-The settings configuration file `.vscode/settings.json` automatically applies the linting and formatting upon saving the modified file.
-
-### Documentation on Github pages
-
-To view the documentation locally, install the related packages using:
-```sh
-uv pip install -r requirements_docs.txt
-```
-
-Run the documentation server:
-```sh
-mkdocs serve
-```
-
-## Adding this plugin to NOMAD
-
-Currently, NOMAD has two distinct flavors that are relevant depending on your role as an user:
-1. [A NOMAD Oasis](#adding-this-plugin-in-your-nomad-oasis): any user with a NOMAD Oasis instance.
-2. [Local NOMAD installation and the source code of NOMAD](#adding-this-plugin-in-your-local-nomad-installation-and-the-source-code-of-nomad): internal developers.
-
-### Adding this plugin in your NOMAD Oasis
-
-Read the [NOMAD plugin documentation](https://nomad-lab.eu/prod/v1/staging/docs/howto/oasis/plugins_install.html) for all details on how to deploy the plugin on your NOMAD instance.
-
-### Adding this plugin in your local NOMAD installation and the source code of NOMAD
-
-We now recommend using the dedicated [`nomad-distro-dev`](https://github.com/FAIRmat-NFDI/nomad-distro-dev) repository to simplify the process. Please refer to that repository for detailed instructions.
-
-## Publish note
-In the [GitHub actions workflow](./.github/workflows/publish.yml) for publishing the nomad-nexuscreator plugin to PyPI, we commented out the `deploy` job . If you want to publish the plugin to `PyPI`, you need to set up your project in `PyPI`. There are several online tutorials on publishing a Python package to PyPI, e.g., [How to Publish a Python Package to PyPI](https://realpython.com/pypi-publish-python-package/). After that, you can uncomment the `deploy` job in the workflow file and push the changes to GitHub. The workflow will be triggered and the package will be published to `PyPI` when you create a new release on GitHub.
-
-### Template update
-
-We use [`cruft`](https://github.com/cruft/cruft) to update the project based on template changes. To run the check for updates locally, run `cruft update` in the root of the project. More details see the instructions on [`cruft` website](https://cruft.github.io/cruft/#updating-a-project).
-
-## Main contributors
-| Name | E-mail     |
-|------|------------|
-| Hector Perez Ponce | [hector.perez_ponce@helmholtz-berlin.de](mailto:hector.perez_ponce@helmholtz-berlin.de)
+Apache License 2.0, see `LICENSE` and `NOTICE`. Generated from FAIRmat-NFDI's
+[cookiecutter-nomad-plugin](https://github.com/FAIRmat-NFDI/cookiecutter-nomad-plugin).
