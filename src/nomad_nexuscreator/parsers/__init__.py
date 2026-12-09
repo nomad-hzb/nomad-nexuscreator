@@ -39,3 +39,33 @@ parser_entry_point = NeXusCreatorParserEntryPoint(
     # before pynxtools' NeXus parser, which would otherwise fail on NXeis
     matching_order=-1,
 )
+
+
+class NeXusCreatorRecipeParserEntryPoint(ParserEntryPoint):
+    run_conversion: bool = Field(
+        True,
+        description=(
+            'Run uploaded recipes (*.nxc.yaml) and write their output into the upload. '
+            'Off: recipes only get an entry.'
+        ),
+    )
+    max_log_lines: int = Field(
+        200, description="How many lines of NeXusCreator's output to keep in the entry."
+    )
+
+    def load(self):
+        from nomad_nexuscreator.parsers.recipe_parser import NeXusCreatorRecipeParser
+
+        return NeXusCreatorRecipeParser(**self.model_dump())
+
+
+recipe_parser_entry_point = NeXusCreatorRecipeParserEntryPoint(
+    name='NeXusCreator recipe',
+    aliases=['parsers/nexuscreator-recipe'],
+    description=(
+        'NeXusCreator conversion recipes (*.nxc.yaml): converts the raw data of the upload '
+        'with NeXusCreator and has NOMAD process the NeXus file it writes.'
+    ),
+    mainfile_name_re=r'.*\.nxc\.yaml$',
+    mainfile_contents_re=r'nexuscreator_recipe\s*:',
+)

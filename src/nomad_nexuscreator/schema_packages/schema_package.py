@@ -1,7 +1,7 @@
-"""What NOMAD keeps of a NeXus file written by NeXusCreator: the file, its entries and
-NeXusValidator's verdict.
+"""What NOMAD keeps of a NeXus file written by NeXusCreator (the file, its entries and
+NeXusValidator's verdict) and of a conversion recipe (`*.nxc.yaml`) it ran.
 
-The file itself stays in the upload; NOMAD's viewers and NORTH tools open it from there.
+The files themselves stay in the upload; NOMAD's viewers and NORTH tools open them from there.
 """
 
 from nomad.datamodel.data import ArchiveSection, EntryData
@@ -81,6 +81,62 @@ class NeXusCreatorFile(EntryData):
     )
     entries = SubSection(section_def=NeXusEntry, repeats=True)
     validation = SubSection(section_def=Validation)
+
+
+class RecipeAnswer(ArchiveSection):
+    """The answer a recipe gives to one `?"..."` question of its definition."""
+
+    question = Quantity(type=str)
+    answer = Quantity(type=str)
+
+
+class NeXusCreatorRecipe(EntryData):
+    """A NeXusCreator conversion recipe (`*.nxc.yaml`), and what running it in NOMAD gave.
+
+    The recipe's paths are relative to it and can't leave the upload. Its output is written
+    next to it in the upload, and NOMAD then processes that file as an entry of its own.
+    """
+
+    file_name = Quantity(type=str)
+    description = Quantity(type=str, description="The recipe's `description`.")
+    status = Quantity(
+        type=str,
+        description=(
+            'converted (this processing wrote the output), already_converted (the output '
+            'was in the upload, so nothing was written), not_run (conversion switched off '
+            'in this NOMAD) or failed (see `message` and `log`).'
+        ),
+    )
+    message = Quantity(type=str)
+    nexuscreator_version = Quantity(
+        type=str, description='NeXusCreator version that ran the conversion here.'
+    )
+    recorded_nexuscreator_version = Quantity(
+        type=str,
+        description="NeXusCreator version of the recipe's `result`, if it has one.",
+    )
+    input_path = Quantity(type=str, description='Input file or folder (`input.path`).')
+    definition_file = Quantity(
+        type=str, description='The `.nxd`/`.yaml` definition (`definition.file`).'
+    )
+    auto_definition = Quantity(
+        type=bool,
+        description='Definition generated from the input (`definition.auto`).',
+    )
+    output_path = Quantity(type=str, description='`output.path`.')
+    beamline = Quantity(type=str, description='`options.beamline_name`.')
+    options = Quantity(
+        type=str,
+        shape=['*'],
+        description="The recipe's other options, as `key: value`.",
+    )
+    answers = SubSection(section_def=RecipeAnswer, repeats=True)
+    outputs = Quantity(
+        type=str,
+        shape=['*'],
+        description='Files the conversion wrote (or found), relative to the upload.',
+    )
+    log = Quantity(type=str, description="The end of NeXusCreator's output.")
 
 
 m_package.__init_metainfo__()

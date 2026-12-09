@@ -13,8 +13,8 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 name = "nomad-nexuscreator"
-description = "NeXusCreator in NOMAD: parse the NeXus files NeXusCreator writes, with NeXusValidator's verdict"
-version = "0.1.0"
+description = "NeXusCreator in NOMAD: parse the NeXus files NeXusCreator writes, with NeXusValidator's verdict, and run its conversion recipes"
+version = "0.2.0"
 readme = "README.md"
 requires-python = ">=3.11"  # NOMAD 2.0
 authors = [
@@ -28,8 +28,9 @@ license-files = ["LICENSE", "NOTICE"]
 keywords = ["NOMAD", "NeXus", "HDF5", "NeXusCreator", "NeXusValidator", "EIS", "batteries"]
 dependencies = [
     "nomad-lab>=2.0,<3",
-    # NeXusCreator's API (check_nexus_file) and NeXusValidator, which bundles HZB's definitions
-    "nexuscreator[validator]>=2.1,<3",
+    # NeXusCreator's API (check_nexus_file, recipes from 2.2) and NeXusValidator, which bundles
+    # HZB's definitions
+    "nexuscreator[validator]>=2.2,<3",
 ]
 
 [project.urls]
@@ -129,6 +130,7 @@ where = ["src"]
 
 [project.entry-points.'nomad.plugin']
 parser_entry_point = "nomad_nexuscreator.parsers:parser_entry_point"
+recipe_parser_entry_point = "nomad_nexuscreator.parsers:recipe_parser_entry_point"
 schema_package_entry_point = "nomad_nexuscreator.schema_packages:schema_package_entry_point"
 
 [tool.cruft]

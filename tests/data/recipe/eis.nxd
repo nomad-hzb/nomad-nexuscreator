@@ -1,0 +1,194 @@
+@default = operando_${start_time:date}
+operando_${start_time:date}:
+	@NX_class = NXentry
+	@default = processed_data
+	definition:NX_CHAR = "NXeis_operando"
+	start_time:NX_DATE_TIME = start_time
+	end_time:NX_DATE_TIME = end_time
+	sample:
+		@NX_class = NXsample
+		name:NX_CHAR = ?"Sample name"
+	user:
+		@NX_class = NXuser
+		name:NX_CHAR = ?"User name"
+	instrument:
+		@NX_class = NXinstrument
+		potentiostat:
+			@NX_class = NXactuator
+			type:NX_CHAR = "potentiostat/galvanostat"
+			fabrication:
+				@NX_class = NXfabrication
+				vendor:NX_CHAR = "Gamry Instruments"
+				model:NX_CHAR = PSTAT_charge_cycle_001_file_001
+				model_number:NX_INT64 = PSTATMODEL_charge_cycle_001_file_001
+				serial_number:NX_CHAR = PSTATSERIALNO_charge_cycle_001_file_001
+			firmware_version:NX_CHAR = FRAMEWORKVERSION_charge_cycle_001_file_001
+			instrument_version:NX_FLOAT64 = INSTRUMENTVERSION_charge_cycle_001_file_001
+			calibration_date_ac:NX_CHAR = ACCALDATE_charge_cycle_001_file_001
+			calibration_date_dc:NX_CHAR = DCCALDATE_charge_cycle_001_file_001
+			cable_id_sense:NX_INT64 = SENSECABLEID_charge_cycle_001_file_001
+			cable_id_power:NX_INT64 = PWRCABLEID_charge_cycle_001_file_001
+			electrometer:NX_INT64 = ELECTROMETER_charge_cycle_001_file_001
+	measurements:
+		@NX_class = NXcollection
+		eis_charge_cycle_001_file_001: --> /eis_charge_cycle_001_file_001/data
+		eis_charge_cycle_001_file_002: --> /eis_charge_cycle_001_file_002/data
+	processed_data:
+		@NX_class = NXprocess
+		@default = voltage_vs_time
+		program:NX_CHAR = "NeXusCreator"
+		version:NX_CHAR = "2.1.0"
+		sequence_index:NX_POSINT = 1
+		voltage_vs_time:
+			@NX_class = NXdata
+			@signal = v_dc
+			@axes = time
+			time:NX_FLOAT64[] = combined_time
+				@units = "s"
+				@long_name = "Continuous time from first measurement (s)"
+			abs_timestamp:NX_FLOAT64[] = combined_abs_timestamp
+				@units = "s"
+				@long_name = "Absolute measurement timestamp (POSIX seconds)"
+			abs_date:NX_CHAR[] = combined_abs_date
+				@long_name = "Absolute measurement date/time"
+			v_dc:NX_FLOAT64[] = combined_v_dc
+				@units = "V"
+				@long_name = "DC voltage (all files)"
+		current_vs_time:
+			@NX_class = NXdata
+			@signal = i_dc
+			@axes = time
+			time: --> /operando_${start_time:date}/processed_data/voltage_vs_time/time
+			abs_timestamp: --> /operando_${start_time:date}/processed_data/voltage_vs_time/abs_timestamp
+			abs_date: --> /operando_${start_time:date}/processed_data/voltage_vs_time/abs_date
+			i_dc:NX_FLOAT64[] = combined_i_dc
+				@units = "A"
+				@long_name = "DC current (all files)"
+eis_charge_cycle_001_file_001:
+	@NX_class = NXentry
+	@default = data
+	definition:NX_CHAR = "NXeis"
+	start_time:NX_DATE_TIME = start_time_charge_cycle_001_file_001
+	end_time:NX_DATE_TIME = end_time_charge_cycle_001_file_001
+	sample: --> /operando_${start_time:date}/sample
+	user: --> /operando_${start_time:date}/user
+	instrument: --> /operando_${start_time:date}/instrument
+	sweep_parameters:
+		@NX_class = NXparameters
+		initial_frequency:NX_FLOAT64 = FREQINIT_charge_cycle_001_file_001
+			@units = "Hz"
+		final_frequency:NX_FLOAT64 = FREQFINAL_charge_cycle_001_file_001
+			@units = "Hz"
+		points_per_decade:NX_FLOAT64 = PTSPERDEC_charge_cycle_001_file_001
+		ac_voltage_max:NX_FLOAT64 = VACREQ_charge_cycle_001_file_001
+			@units = "mV"
+		impedance_guess:NX_FLOAT64 = ZGUESS_charge_cycle_001_file_001
+			@units = "ohm"
+		drift_correction:NX_INT64 = DRIFTCOR_charge_cycle_001_file_001
+		speed:NX_INT64 = SPEED_charge_cycle_001_file_001
+		dc_current_setpoint:NX_FLOAT64 = IDCREQ_charge_cycle_001_file_001
+			@units = "A"
+	data:
+		@NX_class = NXdata
+		@signal = neg_z_imag
+		@axes = z_real
+		frequency:NX_FLOAT64[] = Freq_charge_cycle_001_file_001
+			@units = "Hz"
+		z_real:NX_FLOAT64[] = Zreal_charge_cycle_001_file_001
+			@units = "ohm"
+		z_imaginary:NX_FLOAT64[] = Zimag_charge_cycle_001_file_001
+			@units = "ohm"
+		neg_z_imag:NX_FLOAT64[] = neg_z_imag_charge_cycle_001_file_001
+			@units = "ohm"
+			@long_name = "-Z'' (negative imaginary impedance)"
+		z_modulus:NX_FLOAT64[] = Zmod_charge_cycle_001_file_001
+			@units = "ohm"
+		z_angle:NX_FLOAT64[] = Zphz_charge_cycle_001_file_001
+			@units = "degree"
+		time:NX_FLOAT64[] = Time_charge_cycle_001_file_001
+			@units = "s"
+		i_dc:NX_FLOAT64[] = Idc_charge_cycle_001_file_001
+			@units = "A"
+		v_dc:NX_FLOAT64[] = Vdc_charge_cycle_001_file_001
+			@units = "V"
+		posix_time:NX_UINT64[] = POSIX_charge_cycle_001_file_001
+			@units = "s"
+			@long_name = "Unix timestamp"
+	bode_magnitude:
+		@NX_class = NXdata
+		@signal = z_modulus
+		@axes = frequency
+		frequency: --> /eis_charge_cycle_001_file_001/data/frequency
+		z_modulus: --> /eis_charge_cycle_001_file_001/data/z_modulus
+	bode_phase:
+		@NX_class = NXdata
+		@signal = z_angle
+		@axes = frequency
+		frequency: --> /eis_charge_cycle_001_file_001/data/frequency
+		z_angle: --> /eis_charge_cycle_001_file_001/data/z_angle
+	raw:
+		@NX_class = NXcollection
+eis_charge_cycle_001_file_002:
+	@NX_class = NXentry
+	@default = data
+	definition:NX_CHAR = "NXeis"
+	start_time:NX_DATE_TIME = start_time_charge_cycle_001_file_002
+	end_time:NX_DATE_TIME = end_time_charge_cycle_001_file_002
+	sample: --> /operando_${start_time:date}/sample
+	user: --> /operando_${start_time:date}/user
+	instrument: --> /operando_${start_time:date}/instrument
+	sweep_parameters:
+		@NX_class = NXparameters
+		initial_frequency:NX_FLOAT64 = FREQINIT_charge_cycle_001_file_002
+			@units = "Hz"
+		final_frequency:NX_FLOAT64 = FREQFINAL_charge_cycle_001_file_002
+			@units = "Hz"
+		points_per_decade:NX_FLOAT64 = PTSPERDEC_charge_cycle_001_file_002
+		ac_voltage_max:NX_FLOAT64 = VACREQ_charge_cycle_001_file_002
+			@units = "mV"
+		impedance_guess:NX_FLOAT64 = ZGUESS_charge_cycle_001_file_002
+			@units = "ohm"
+		drift_correction:NX_INT64 = DRIFTCOR_charge_cycle_001_file_002
+		speed:NX_INT64 = SPEED_charge_cycle_001_file_002
+		dc_current_setpoint:NX_FLOAT64 = IDCREQ_charge_cycle_001_file_002
+			@units = "A"
+	data:
+		@NX_class = NXdata
+		@signal = neg_z_imag
+		@axes = z_real
+		frequency:NX_FLOAT64[] = Freq_charge_cycle_001_file_002
+			@units = "Hz"
+		z_real:NX_FLOAT64[] = Zreal_charge_cycle_001_file_002
+			@units = "ohm"
+		z_imaginary:NX_FLOAT64[] = Zimag_charge_cycle_001_file_002
+			@units = "ohm"
+		neg_z_imag:NX_FLOAT64[] = neg_z_imag_charge_cycle_001_file_002
+			@units = "ohm"
+			@long_name = "-Z'' (negative imaginary impedance)"
+		z_modulus:NX_FLOAT64[] = Zmod_charge_cycle_001_file_002
+			@units = "ohm"
+		z_angle:NX_FLOAT64[] = Zphz_charge_cycle_001_file_002
+			@units = "degree"
+		time:NX_FLOAT64[] = Time_charge_cycle_001_file_002
+			@units = "s"
+		i_dc:NX_FLOAT64[] = Idc_charge_cycle_001_file_002
+			@units = "A"
+		v_dc:NX_FLOAT64[] = Vdc_charge_cycle_001_file_002
+			@units = "V"
+		posix_time:NX_UINT64[] = POSIX_charge_cycle_001_file_002
+			@units = "s"
+			@long_name = "Unix timestamp"
+	bode_magnitude:
+		@NX_class = NXdata
+		@signal = z_modulus
+		@axes = frequency
+		frequency: --> /eis_charge_cycle_001_file_002/data/frequency
+		z_modulus: --> /eis_charge_cycle_001_file_002/data/z_modulus
+	bode_phase:
+		@NX_class = NXdata
+		@signal = z_angle
+		@axes = frequency
+		frequency: --> /eis_charge_cycle_001_file_002/data/frequency
+		z_angle: --> /eis_charge_cycle_001_file_002/data/z_angle
+	raw:
+		@NX_class = NXcollection

@@ -1,0 +1,16 @@
+# NeXusCreator conversion recipe: repeat it with  nxc --recipe eis.nxc.yaml
+nexuscreator_recipe: 1
+description: Two EIS sweeps of NeXusCreator's operando EIS sample data
+input:
+  path: raw
+definition:
+  file: eis.nxd
+  sha256: 4741db1cfb8e3bf8f4f4983c964b0f60c896ae0e0ce68efa9c8218d7eea23ad6
+output:
+  path: eis.nxs
+options:
+  beamline_name: operando_eis
+  timezone: Europe/Berlin
+answers:
+  Sample name: cell-03
+  User name: ''
