@@ -70,6 +70,14 @@ def test_nomad_picks_the_recipe_parser():
     assert parser.name == 'nomad_nexuscreator.parsers:recipe_parser_entry_point'
 
 
+def test_recipes_run_after_the_nexus_files_they_write():
+    # one level above the NeXus parser: NOMAD runs recipes once, after the upload's other
+    # entries, and processes the .nxs a recipe writes right away (level 0 <= 1)
+    from nomad_nexuscreator.parsers import parser_entry_point
+
+    assert recipe_parser_entry_point.load().level > parser_entry_point.load().level
+
+
 def test_other_yaml_files_are_not_recipes(tmp_path):
     other = tmp_path / 'notes.nxc.yaml'
     other.write_text('title: not a recipe\n')

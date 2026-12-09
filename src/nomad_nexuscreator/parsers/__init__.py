@@ -68,4 +68,8 @@ recipe_parser_entry_point = NeXusCreatorRecipeParserEntryPoint(
     ),
     mainfile_name_re=r'.*\.nxc\.yaml$',
     mainfile_contents_re=r'nexuscreator_recipe\s*:',
+    # after the upload's other entries, and once: NOMAD 2.0's upload workflow parses level-0
+    # entries twice (`next_parser_level or min_level` takes level 0 for none), and the second
+    # pass would find the recipe's own output and report `already_converted`
+    execution_order=1,
 )

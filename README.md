@@ -51,6 +51,8 @@ Rules:
   published upload: the entry says `failed` and why;
 - answers in a recipe (and in the `.nxs`) are visible to whoever can see the upload.
 
+Recipes are parsed after the upload's other entries (`execution_order` 1), once per processing.
+
 The conversion runs in NOMAD's worker: very large folders take as long as with `nxc`.
 
 ## Install in a NOMAD Oasis
