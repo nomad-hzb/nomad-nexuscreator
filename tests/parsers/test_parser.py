@@ -143,3 +143,14 @@ def test_a_validator_failure_still_gives_the_entry(monkeypatch):
         archive.data.validation.status == 'unknown'
         and archive.data.n_entries == EIS_ENTRIES
     )
+
+
+def test_empty_fields_are_left_empty(tmp_path):
+    # an unanswered ?"Sample name" leaves sample/name empty: no '' to filter by in NOMAD
+    path = _nexus_file(tmp_path / 'empty.nxs', 'NXeis', creator='NeXusCreator')
+    with h5py.File(path, 'a') as f:
+        sample = f['entry'].create_group('sample')
+        sample.attrs['NX_class'] = 'NXsample'
+        sample['name'] = ''
+    [entry] = parser_module.read_file_summary(str(path))['entries']
+    assert entry['sample_name'] is None and entry['definition'] == 'NXeis'

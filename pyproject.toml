@@ -132,6 +132,7 @@ where = ["src"]
 parser_entry_point = "nomad_nexuscreator.parsers:parser_entry_point"
 recipe_parser_entry_point = "nomad_nexuscreator.parsers:recipe_parser_entry_point"
 schema_package_entry_point = "nomad_nexuscreator.schema_packages:schema_package_entry_point"
+app_entry_point = "nomad_nexuscreator.apps:app_entry_point"
 
 [tool.cruft]
 # Avoid updating workflow files, this leads to permissions issues

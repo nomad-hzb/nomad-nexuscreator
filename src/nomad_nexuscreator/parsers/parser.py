@@ -42,7 +42,8 @@ def pynxtools_installed() -> bool:
 
 
 def _text(value) -> str | None:
-    """An HDF5 attribute or scalar dataset value as text (None for arrays of several values)."""
+    """An HDF5 attribute or scalar dataset value as text (None for arrays of several values,
+    and for empty text: an unanswered question leaves an empty field, not a value to filter by)."""
     if value is None:
         return None
     if isinstance(value, np.ndarray):
@@ -52,8 +53,9 @@ def _text(value) -> str | None:
     if isinstance(value, np.generic):
         value = value.item()
     if isinstance(value, bytes):
-        return value.decode('utf-8', 'replace')
-    return str(value)
+        value = value.decode('utf-8', 'replace')
+    text = str(value)
+    return text if text.strip() else None
 
 
 def _dataset_text(group, name: str) -> str | None:

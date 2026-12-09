@@ -26,6 +26,15 @@ Validation goes through NeXusCreator's Python API (`nexuscreator.validation.chec
 NOMAD, NeXusCreator, NeXusValidator and NeXusEditor give the same report for a file: same profile,
 same fingerprint.
 
+## Finding the files: the app «HZB NeXus files»
+
+An app in NOMAD's *Explore* menu (category *Experiment*, path `hzb-nexus-files`) lists the files
+this plugin took, with filters by application definition (`NXeis`, `NXeis_operando`, ...), sample,
+validation status and profile, errors and warnings, rule codes of the findings, NeXusCreator
+version, upload time and author; and a dashboard of definitions, statuses, rules and measurement
+dates. NOMAD searches only scalar quantities of a plugin's schema, so a file's definitions are
+searched through its entries (`data.entries.definition`).
+
 ## Converting in NOMAD: recipes (`*.nxc.yaml`)
 
 A recipe records one NeXusCreator conversion: input, definition (with its SHA-256), output,
