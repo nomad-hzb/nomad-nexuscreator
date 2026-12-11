@@ -71,9 +71,13 @@ Add it to the `plugins` table of the distribution's `pyproject.toml`:
 ```toml
 [project.optional-dependencies]
 plugins = [
-  "nomad-nexuscreator @ git+https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nomad-nexuscreator.git@v0.2.0",
+  "nomad-nexuscreator>=0.2,<0.3",
 ]
 ```
+
+(from PyPI; or from this repository, `"nomad-nexuscreator @ git+https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nomad-nexuscreator.git@v0.2.0"`),
+then `uv lock` and rebuild the image. `/api/v1/info` then lists four entry points of
+`nomad_nexuscreator`: the two parsers, the schema package and the app.
 
 It needs NOMAD 2.0 (Python 3.11+) and installs `nexuscreator[validator]` (2.2 or later) from PyPI.
 
