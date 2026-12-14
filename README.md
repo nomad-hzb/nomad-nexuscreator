@@ -75,7 +75,7 @@ plugins = [
 ]
 ```
 
-(from PyPI; or from this repository, `"nomad-nexuscreator @ git+https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nomad-nexuscreator.git@v0.2.0"`),
+(from PyPI; or from this repository, `"nomad-nexuscreator @ git+https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nomad-nexuscreator.git@v0.2.1"`),
 then `uv lock` and rebuild the image. `/api/v1/info` then lists four entry points of
 `nomad_nexuscreator`: the two parsers, the schema package and the app.
 

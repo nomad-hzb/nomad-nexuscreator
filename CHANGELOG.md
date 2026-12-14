@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1] - 2026-12-14
+
+### Changed
+- The package's `Repository` URL is its mirror on GitHub, `nomad-hzb/nomad-nexuscreator`, so that
+  the CI of NOMAD distributions (nomad-plugin-tests, which only clones from github.com, gitlab.com
+  and gitlab.mpcdf.mpg.de) can run its tests. Development stays on Codebase (`Development` URL).
+  No code changes.
+
 ## [0.2.0] - 2026-12-11
 
 First release on PyPI.

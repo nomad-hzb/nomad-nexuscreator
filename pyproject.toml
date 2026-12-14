@@ -14,7 +14,7 @@ classifiers = [
 ]
 name = "nomad-nexuscreator"
 description = "NeXusCreator in NOMAD: parse the NeXus files NeXusCreator writes, with NeXusValidator's verdict, and run its conversion recipes"
-version = "0.2.0"
+version = "0.2.1"
 readme = "README.md"
 requires-python = ">=3.11"  # NOMAD 2.0
 authors = [
@@ -34,7 +34,9 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nomad-nexuscreator"
+# A mirror on GitHub: nomad-plugin-tests (the CI of NOMAD distributions) clones plugins from here.
+Repository = "https://github.com/nomad-hzb/nomad-nexuscreator"
+Development = "https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nomad-nexuscreator"
 "Bug Tracker" = "https://codebase.helmholtz.cloud/hzb/research_data_management/hzb-nexus-suite/nomad-nexuscreator/-/issues"
 
 [project.optional-dependencies]
